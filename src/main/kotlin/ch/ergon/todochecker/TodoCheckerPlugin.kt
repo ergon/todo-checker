@@ -31,7 +31,6 @@ private fun Project.createTask() {
 
 private fun Project.createConfiguration(): Configuration =
 	configurations.create("jira") {
-		it.isVisible = false
 		it.isCanBeConsumed = false
 		it.isCanBeResolved = true
 		it.defaultDependencies { dependencies ->
