@@ -56,6 +56,7 @@ You can use the following options to configure the plugin.
 | jiraProject             | -                                                     | yes      | The Jira project key to match TODO markers.                                                                                                                                |
 | jiraResolvedStatuses    | "Done" status category                                | no       | A list of statuses in which an issue is considered resolved.<br/>If not set, all issues that have a "Done" status category are considered resolved.                        |
 | todoRegex               | ```(?i)(TODO\|FIXME)\s+(?<ticket>$jiraProject-\d+)``` | no       | The regex used for searching TODOs and recognizing associated JIRA tickets.  Must contain a named capture group "ticket" which is used to extract the matched JIRA ticket. |
+| failOnResolvedTodos     | false                                                 | no       | Whether to fail the build if any TODO markers are found for resolved Jira issues.                                                                                          |
 
 ### Exclusion file example
 
