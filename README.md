@@ -22,6 +22,10 @@ dependencyResolutionManagement {
 Configure Todo Checker in `build.gradle.kts`:
 
 ```kotlin
+plugins {
+	id("ch.ergon.todochecker") version "1.0.0"
+}
+
 todoChecker {
     jiraUrl.set(URI.create("https://jira.mycompany.com"))
     jiraUsername.set(providers.environmentVariable("TODOCHECKER_USERNAME"))
