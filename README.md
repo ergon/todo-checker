@@ -23,7 +23,7 @@ Configure Todo Checker in `build.gradle.kts`:
 
 ```kotlin
 plugins {
-	id("ch.ergon.todochecker") version "1.0.0"
+	id("ch.ergon.todochecker") version "1.1.0"
 }
 
 todoChecker {
