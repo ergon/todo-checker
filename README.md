@@ -34,6 +34,28 @@ todoChecker {
 }
 ```
 
+If you are using Spring Dependency Management, you might need to pin the versions of the Todo Checker plugin
+dependencies.
+
+In your `build.gradle.kts` file add the following:
+
+```kotlin
+configurations.matching { it.name == "jira" }.configureEach {
+    resolutionStrategy {
+        eachDependency {
+            if (requested.group == "jakarta.ws.rs" && requested.name == "jakarta.ws.rs-api") {
+                useVersion("2.1.6")
+                because("TodoChecker-dependency needs javax.ws.rs namespace")
+            }
+            if (requested.group.startsWith("org.glassfish.jersey")) {
+                useVersion("2.35")
+                because("TodoChecker-dependency needs Jersey 2.x compatible with javax.ws.rs")
+            }
+        }
+    }
+}
+```
+
 ## Execute the task
 
 ```shell
