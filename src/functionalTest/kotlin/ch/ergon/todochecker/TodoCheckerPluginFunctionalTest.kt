@@ -136,6 +136,55 @@ class TodoCheckerPluginFunctionalTest {
 		jira.server.verify(2, getRequestedFor(urlPathEqualTo("/rest/api/latest/issue/PRJ-1")))
 	}
 
+	@Test
+	fun `uses jiraResolvedStatuses instead of the status category`() {
+		buildFile(extra = """jiraResolvedStatuses.set(listOf("Deployed"))""")
+		file("src/a.txt", "// TODO PRJ-1\n// TODO PRJ-2")
+		jira.stubIssue("PRJ-1", statusName = "Deployed", statusCategory = StatusCategory.IN_PROGRESS)
+		jira.stubIssue("PRJ-2", statusName = "Closed", statusCategory = StatusCategory.DONE)
+
+		run()
+
+		assertThat(reportFile.readText()).contains("PRJ-1").doesNotContain("PRJ-2")
+	}
+
+	@Test
+	fun `uses a custom todoRegex`() {
+		buildFile(extra = """todoRegex.set("@Ticket\\((?<ticket>PRJ-\\d+)\\)")""")
+		file("src/a.txt", "// @Ticket(PRJ-1)\n// TODO PRJ-2")
+		jira.stubIssue("PRJ-1")
+		jira.stubIssue("PRJ-2")
+
+		run()
+
+		assertThat(reportFile.readText()).contains("PRJ-1").doesNotContain("PRJ-2")
+	}
+
+	@Test
+	fun `applies exclusion and inclusion files ignoring comments`() {
+		buildFile(
+			extra = """
+				exclusions.set(file("exclusions.txt"))
+				inclusions.set(file("inclusions.txt"))
+			""".trimIndent(),
+		)
+		// "#commented-out.txt" would exclude the file of the same name if the comment were used as a glob.
+		file("exclusions.txt", "# generated code\n\ngenerated/**\n#commented-out.txt\n")
+		file("inclusions.txt", "# images are scanned too\n  **.png  \n")
+		file("src/a.txt", "// TODO PRJ-1")
+		file("src/#commented-out.txt", "// TODO PRJ-4")
+		file("src/image.png", "// TODO PRJ-2")
+		file("src/generated/b.txt", "// TODO PRJ-3")
+		jira.stubIssue("PRJ-1")
+		jira.stubIssue("PRJ-2")
+		jira.stubIssue("PRJ-3")
+		jira.stubIssue("PRJ-4")
+
+		run()
+
+		assertThat(reportFile.readText()).contains("PRJ-1", "PRJ-2", "PRJ-4").doesNotContain("PRJ-3")
+	}
+
 	private fun buildFile(
 		directory: String? = "src",
 		extra: String = "",
