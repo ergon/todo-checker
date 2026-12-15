@@ -56,6 +56,13 @@ internal class JiraStub : AutoCloseable {
 		)
 	}
 
+	fun stubError(key: String, status: Int) {
+		server.stubFor(
+			get(urlPathEqualTo("/rest/api/latest/issue/$key"))
+				.willReturn(aResponse().withStatus(status)),
+		)
+	}
+
 	override fun close() {
 		server.stop()
 	}

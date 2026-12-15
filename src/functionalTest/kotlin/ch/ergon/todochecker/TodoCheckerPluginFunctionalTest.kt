@@ -1,5 +1,6 @@
 package ch.ergon.todochecker
 
+import com.github.tomakehurst.wiremock.client.WireMock.equalTo
 import com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
 import org.assertj.core.api.Assertions.assertThat
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
+import java.util.Base64
 import kotlin.io.path.createParentDirectories
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
@@ -185,8 +187,85 @@ class TodoCheckerPluginFunctionalTest {
 		assertThat(reportFile.readText()).contains("PRJ-1", "PRJ-2", "PRJ-4").doesNotContain("PRJ-3")
 	}
 
+	@Test
+	fun `personal access token from gradle property takes precedence over extension credentials`() {
+		buildFile(credentials = USERNAME_PASSWORD + """jiraPersonalAccessToken.set("extension-token")""")
+		file("src/a.txt", "// TODO PRJ-1")
+		jira.stubIssue("PRJ-1")
+
+		run("-PjiraPersonalAccessToken=property-token")
+
+		verifyAuthorization("Bearer property-token")
+	}
+
+	@Test
+	fun `personal access token from extension takes precedence over username and password`() {
+		buildFile(credentials = USERNAME_PASSWORD + """jiraPersonalAccessToken.set("extension-token")""")
+		file("src/a.txt", "// TODO PRJ-1")
+		jira.stubIssue("PRJ-1")
+
+		run()
+
+		verifyAuthorization("Bearer extension-token")
+	}
+
+	@Test
+	fun `username and password from extension are used without token`() {
+		buildFile(credentials = USERNAME_PASSWORD)
+		file("src/a.txt", "// TODO PRJ-1")
+		jira.stubIssue("PRJ-1")
+
+		run()
+
+		verifyAuthorization(basic("extension-user", "extension-password"))
+	}
+
+	@Test
+	fun `username and password from gradle properties take precedence over extension`() {
+		buildFile(credentials = USERNAME_PASSWORD)
+		file("src/a.txt", "// TODO PRJ-1")
+		jira.stubIssue("PRJ-1")
+
+		run("-PjiraUsername=property-user", "-PjiraPassword=property-password")
+
+		verifyAuthorization(basic("property-user", "property-password"))
+	}
+
+	@Test
+	fun `fails naming the missing jiraUsername when no credentials are configured`() {
+		buildFile(credentials = "")
+		file("src/a.txt", "// TODO PRJ-1")
+
+		val result = runner().buildAndFail()
+
+		assertThat(result.output).contains("jiraUsername")
+	}
+
+	@Test
+	fun `fails when Jira rejects the credentials`() {
+		buildFile()
+		file("src/a.txt", "// TODO PRJ-1")
+		jira.stubError("PRJ-1", status = 401)
+
+		val result = runner().buildAndFail()
+
+		assertThat(result.task(":checkTodo")?.outcome).isEqualTo(TaskOutcome.FAILED)
+		assertThat(result.output).contains("401")
+	}
+
+	private fun verifyAuthorization(expected: String) {
+		jira.server.verify(
+			getRequestedFor(urlPathEqualTo("/rest/api/latest/issue/PRJ-1"))
+				.withHeader("Authorization", equalTo(expected)),
+		)
+	}
+
+	private fun basic(username: String, password: String): String =
+		"Basic " + Base64.getEncoder().encodeToString("$username:$password".toByteArray())
+
 	private fun buildFile(
 		directory: String? = "src",
+		credentials: String = """jiraPersonalAccessToken.set("token")""",
 		extra: String = "",
 	) {
 		file(
@@ -200,7 +279,7 @@ class TodoCheckerPluginFunctionalTest {
 				jiraUrl.set(uri("${jira.url}"))
 				jiraProject.set("PRJ")
 				${directory?.let { """directory.set(layout.projectDirectory.dir("$it"))""" } ?: ""}
-				jiraPersonalAccessToken.set("token")
+				$credentials
 				$extra
 			}
 			""".trimIndent(),
@@ -218,4 +297,11 @@ class TodoCheckerPluginFunctionalTest {
 			.forwardOutput()
 
 	private fun run(vararg arguments: String): BuildResult = runner(*arguments).build()
+
+	private companion object {
+		val USERNAME_PASSWORD = """
+			jiraUsername.set("extension-user")
+			jiraPassword.set("extension-password")
+		""".trimIndent() + "\n"
+	}
 }
