@@ -63,6 +63,9 @@ testing {
 			targets.configureEach {
 				testTask.configure {
 					shouldRunAfter(test)
+					// The plugin hardcodes the Jira client version of the "jira" configuration; it must match the catalog.
+					systemProperty("jiraRestJavaClientVersion", libs.versions.jira.rest.java.client.get())
+					systemProperty("fugueVersion", libs.versions.fugue.get())
 				}
 			}
 		}

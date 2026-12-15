@@ -253,6 +253,23 @@ class TodoCheckerPluginFunctionalTest {
 		assertThat(result.output).contains("401")
 	}
 
+	@Test
+	fun `jira configuration uses the Jira client versions of the version catalog`() {
+		// The plugin creates the "jira" configuration only when the checkTodo task is realized.
+		buildFile(script = """tasks.named("checkTodo").get()""")
+
+		val result = GradleRunner.create()
+			.withProjectDir(projectDir.toFile())
+			.withPluginClasspath()
+			.withArguments("dependencies", "--configuration", "jira")
+			.build()
+
+		assertThat(result.output).contains(
+			"com.atlassian.jira:jira-rest-java-client-core:${System.getProperty("jiraRestJavaClientVersion")}",
+			"io.atlassian.fugue:fugue:${System.getProperty("fugueVersion")}",
+		)
+	}
+
 	private fun verifyAuthorization(expected: String) {
 		jira.server.verify(
 			getRequestedFor(urlPathEqualTo("/rest/api/latest/issue/PRJ-1"))
@@ -267,6 +284,7 @@ class TodoCheckerPluginFunctionalTest {
 		directory: String? = "src",
 		credentials: String = """jiraPersonalAccessToken.set("token")""",
 		extra: String = "",
+		script: String = "",
 	) {
 		file(
 			"build.gradle.kts",
@@ -282,6 +300,8 @@ class TodoCheckerPluginFunctionalTest {
 				$credentials
 				$extra
 			}
+
+			$script
 			""".trimIndent(),
 		)
 	}
