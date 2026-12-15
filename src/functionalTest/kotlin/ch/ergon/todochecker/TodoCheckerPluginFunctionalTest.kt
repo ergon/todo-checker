@@ -9,11 +9,14 @@ import org.gradle.testkit.runner.GradleRunner
 import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 import java.util.Base64
 import kotlin.io.path.createParentDirectories
+import kotlin.io.path.deleteExisting
+import kotlin.io.path.exists
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
 
@@ -86,6 +89,23 @@ class TodoCheckerPluginFunctionalTest {
 		assertThat(result.task(":checkTodo")?.outcome).isEqualTo(TaskOutcome.SUCCESS)
 		assertThat(result.output).contains("No Todo for resolved issues found")
 		assertThat(reportFile).doesNotExist()
+	}
+
+	@Test
+	@Disabled("Bug: the report file is only written when findings exist, so a stale report of an earlier run remains")
+	fun `removes the report of an earlier run when nothing is found anymore`() {
+		buildFile()
+		val todo = file("src/a.txt", "// TODO PRJ-1")
+		jira.stubIssue("PRJ-1")
+		run()
+		assertThat(reportFile).exists()
+
+		todo.deleteExisting()
+		run()
+
+		if (reportFile.exists()) {
+			assertThat(reportFile.readText()).isBlank()
+		}
 	}
 
 	@Test
