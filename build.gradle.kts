@@ -28,6 +28,18 @@ dependencies {
 	compileOnly(libs.jira.rest.java.client)
 }
 
+testing {
+	suites {
+		withType<JvmTestSuite>().configureEach {
+			useJUnitJupiter(libs.versions.junit)
+			dependencies {
+				implementation(libs.assertj)
+			}
+		}
+
+	}
+}
+
 dependencyLocking {
 	lockAllConfigurations()
 }
