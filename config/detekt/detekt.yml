@@ -1,0 +1,16 @@
+# Applied on top of detekt's default config (buildUponDefaultConfig = true).
+# The defaults relax some rules for "**/test/**" only; the same applies to the other test source sets.
+complexity:
+  TooManyFunctions:
+    excludes: &testSources
+      - '**/test/**'
+      - '**/testCommon/**'
+naming:
+  FunctionNaming:
+    excludes: *testSources
+style:
+  MagicNumber:
+    excludes:
+      - '**/test/**'
+      - '**/testCommon/**'
+      - '**/*.kts'

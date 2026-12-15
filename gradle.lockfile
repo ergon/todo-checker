@@ -137,4 +137,5 @@ org.snakeyaml:snakeyaml-engine:2.7=detekt
 org.springframework:spring-beans:5.3.25=compileClasspath,testCompileClasspath,testRuntimeClasspath
 org.springframework:spring-core:5.3.25=compileClasspath,testCompileClasspath,testRuntimeClasspath
 org.springframework:spring-jcl:5.3.25=compileClasspath,testCompileClasspath,testRuntimeClasspath
+org.wiremock:wiremock-standalone:3.13.2=testCompileClasspath,testRuntimeClasspath
 empty=annotationProcessor,detektPlugins,implementationDependenciesMetadata,kotlinCompilerPluginClasspath,kotlinNativeCompilerPluginClasspath,kotlinScriptDefExtensions,testAnnotationProcessor,testImplementationDependenciesMetadata,testKotlinScriptDefExtensions

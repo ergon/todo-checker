@@ -32,8 +32,13 @@ testing {
 	suites {
 		withType<JvmTestSuite>().configureEach {
 			useJUnitJupiter(libs.versions.junit)
+			sources {
+				// Helpers shared by unit and functional tests (e.g. the Jira WireMock stubs).
+				kotlin.srcDir("src/testCommon/kotlin")
+			}
 			dependencies {
 				implementation(libs.assertj)
+				implementation(libs.wiremock)
 			}
 		}
 
@@ -77,6 +82,8 @@ java {
 
 detekt {
 	buildUponDefaultConfig = true
+	config.from("config/detekt/detekt.yml")
+	source.from("src/testCommon/kotlin")
 }
 
 spotless {
