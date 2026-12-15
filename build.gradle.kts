@@ -37,6 +37,21 @@ testing {
 			}
 		}
 
+		val test by getting(JvmTestSuite::class) {
+			dependencies {
+				// The Jira client is compileOnly for the plugin, but unit tests call it directly.
+				implementation(libs.jira.rest.java.client)
+				implementation(libs.fugue)
+				implementation(libs.mockk)
+			}
+			targets.configureEach {
+				testTask.configure {
+					// MockK attaches a Java agent at runtime, which the JDK otherwise warns about.
+					jvmArgs("-XX:+EnableDynamicAgentLoading")
+				}
+			}
+		}
+
 	}
 }
 
