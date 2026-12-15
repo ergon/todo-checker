@@ -57,7 +57,20 @@ testing {
 			}
 		}
 
+		val functionalTest by registering(JvmTestSuite::class) {
+			// Puts the plugin under test on the TestKit classpath (GradleRunner.withPluginClasspath()).
+			gradlePlugin.testSourceSets(sources)
+			targets.configureEach {
+				testTask.configure {
+					shouldRunAfter(test)
+				}
+			}
+		}
 	}
+}
+
+tasks.named("check") {
+	dependsOn(testing.suites.named("functionalTest"))
 }
 
 dependencyLocking {
@@ -83,7 +96,7 @@ java {
 detekt {
 	buildUponDefaultConfig = true
 	config.from("config/detekt/detekt.yml")
-	source.from("src/testCommon/kotlin")
+	source.from("src/functionalTest/kotlin", "src/testCommon/kotlin")
 }
 
 spotless {

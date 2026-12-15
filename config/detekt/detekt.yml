@@ -4,6 +4,7 @@ complexity:
   TooManyFunctions:
     excludes: &testSources
       - '**/test/**'
+      - '**/functionalTest/**'
       - '**/testCommon/**'
 naming:
   FunctionNaming:
@@ -12,5 +13,6 @@ style:
   MagicNumber:
     excludes:
       - '**/test/**'
+      - '**/functionalTest/**'
       - '**/testCommon/**'
       - '**/*.kts'
