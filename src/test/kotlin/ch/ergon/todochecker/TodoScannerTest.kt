@@ -1,6 +1,7 @@
 package ch.ergon.todochecker
 
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
@@ -119,6 +120,14 @@ class TodoScannerTest {
 		dir.resolve("broken.txt").writeBytes(byteArrayOf(0xC3.toByte(), 0x28, 0xFF.toByte()))
 
 		assertThat(scan()).isEqualTo(result("PRJ-1" to setOf("a.txt")))
+	}
+
+	@Test
+	@Disabled("Bug: files are read as UTF-8 only; a MalformedInputException makes the scanner skip the whole file")
+	fun `markers in ISO-8859-1 encoded files are found`() {
+		dir.resolve("legacy.txt").writeBytes("// TODO PRJ-1 Grüsse".toByteArray(Charsets.ISO_8859_1))
+
+		assertThat(scan()).isEqualTo(result("PRJ-1" to setOf("legacy.txt")))
 	}
 
 	@Test
